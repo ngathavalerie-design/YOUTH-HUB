@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YOUTH MOTIVATION HUB</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ===== Existing Styles ===== */
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Roboto', sans-serif; }
+body { background:#f0f8ff; color:#333333; line-height:1.6; transition: background 0.3s, color 0.3s; }
+body.dark { background:#1e1e1e; color:#f5f5f5; }
+body.dark header, body.dark .tip, body.dark .chatbox { background:#333; color:#fff; }
+body.dark header button, body.dark button.submit { filter: brightness(1.2); }
+
+header { background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('https://images.pexels.com/photos/414886/pexels-photo-414886.jpeg') no-repeat center/cover; height:100vh; display:flex; justify-content:center; align-items:center; text-align:center; flex-direction:column; color:#fff; transition:0.5s; }
+header h1 { font-size:3rem; margin-bottom:20px; text-shadow:2px 2px 5px #000; animation: slideIn 2s ease-out; }
+header button { padding:15px 30px; font-size:1.2rem; border:blanchedalmond; border-radius:8px; background:#ff6347; color:#fff; cursor:pointer; transition:0.3s; }
+header button:hover { background:purple; transform:scale(1.05); }
+
+@keyframes slideIn { 0% { transform:translateY(-50px); opacity:0; } 100% { transform:translateY(0); opacity:1; } }
+
+section { padding:60px 20px; max-width:1000px; margin:0 auto; }
+h2 { text-align:center; margin-bottom:40px; font-size:2.5rem; color:#333; }
+
+.quotes { display:flex; justify-content:center; align-items:center; min-height:80px; font-style:italic; font-size:1.2rem; transition:0.5s; text-align:center; }
+
+.tips { display:grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap:20px; }
+.tip { background:#fff; padding:20px; border-radius:10px; box-shadow:0 4px 6px rgba(0,0,0,0.1); transition:0.3s; perspective:1000px; cursor:pointer; }
+.tip-inner { transition: transform 0.6s; transform-style: preserve-3d; position: relative; }
+.tip:hover .tip-inner { transform: rotateY(180deg); }
+.tip-front, .tip-back { position:absolute; width:100%; height:100%; backface-visibility: hidden; display:flex; flex-direction:column; justify-content:center; align-items:center; }
+.tip-back { transform: rotateY(180deg); background:#32cd32; color:#fff; padding:10px; border-radius:10px; }
+
+form { display:flex; flex-direction:column; gap:15px; max-width:500px; margin:0 auto; }
+input, textarea { padding:12px; font-size:1rem; border-radius:5px; border:1px solid #ccc; }
+button.submit { background:#32cd32; color:#fff; border:none; padding:12px; font-size:1rem; cursor:pointer; border-radius:5px; transition:0.3s; }
+button.submit:hover { background:#228b22; transform:scale(1.05); }
+
+#adviceHistory { max-width:600px; margin:20px auto; background:#fff; padding:20px; border-radius:10px; box-shadow:0 4px 10px rgba(0,0,0,0.1); }
+
+.chatbox { max-width:600px; margin:20px auto; background:#fff; border-radius:10px; box-shadow:0 4px 10px rgba(0,0,0,0.1); padding:20px; }
+.chat { display:flex; flex-direction:column; gap:10px; max-height:300px; overflow-y:auto; margin-bottom:10px; }
+.chat div { padding:10px 15px; border-radius:10px; max-width:80%; }
+.chat .user { align-self:flex-end; background:#ff6347; color:#fff; }
+.chat .bot { align-self:flex-start; background:#e0e0e0; color:#333; }
+
+footer { background:#333; color:#fff; text-align:center; padding:20px; margin-top:40px; }
+
+#wheelBtn { display:block; margin:20px auto; padding:15px 25px; font-size:1.1rem; border-radius:10px; border:none; cursor:pointer; background:#ff6347; color:#fff; transition:0.3s; }
+#wheelBtn:hover { transform:scale(1.05); background:#ff4500; }
+
+canvas { position:fixed; top:0; left:0; pointer-events:none; width:100%; height:100%; z-index:9999; }
+
+#dailyPopup { position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); background:#fff; padding:30px; border-radius:15px; box-shadow:0 4px 10px rgba(0,0,0,0.3); display:none; max-width:90%; text-align:center; z-index:1000; }
+#dailyPopup img { width:80%; border-radius:10px; margin-bottom:15px; }
+#dailyPopup button { margin-top:15px; padding:10px 20px; border:none; background:#32cd32; color:#fff; cursor:pointer; border-radius:5px; }
+
+#streakBar { width:80%; height:20px; background:#ddd; border-radius:10px; margin:20px auto; overflow:hidden; }
+#streakProgress { height:100%; width:0%; background:#32cd32; transition:width 0.5s; }
+
+@media(max-width:768px){ header h1{font-size:2rem;} header button{font-size:1rem; padding:12px 20px;} }
+
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Inspire, Empower, Transform</h1>
+  <button onclick="scrollToSection('adviceSection')">Get Advice</button>
+  <button onclick="toggleTheme()">Toggle Dark/Light</button>
+</header>
+
+<section id="quotesSection">
+  <h2>Motivational Quotes</h2>
+  <div class="quotes" id="quoteSection">Loading quotes...</div>
+  <button onclick="copyQuote()" style="margin-top:10px;">Copy Quote</button>
+</section>
+
+<section id="adviceSection">
+  <h2>Ask for Advice</h2>
+  <form id="adviceForm">
+    <input type="text" id="nameInput" placeholder="Your Name" required>
+    <select id="moodSelect">
+      <option value="neutral">Select your mood</option>
+      <option value="happy">Happy</option>
+      <option value="stressed">Stressed</option>
+      <option value="sad">Sad</option>
+      <option value="angry">Angry</option>
+      <option value="don't know">Don't know</option>
+    </select>
+    <textarea id="questionInput" placeholder="What's troubling you?" rows="5" required></textarea>
+    <button class="submit" type="submit">Submit</button>
+  </form>
+
+  <div id="streakBar"><div id="streakProgress"></div></div>
+
+  <div id="adviceHistory">
+    <h3>Your Advice History</h3>
+    <ul id="historyList"></ul>
+  </div>
+
+  <button id="wheelBtn">Get Random Advice!</button>
+
+  <div class="chatbox">
+    <h3>Live Advice Chat</h3>
+    <div class="chat" id="chat"></div>
+    <input type="text" id="chatInput" placeholder="Type your question..." />
+    <button onclick="sendChat()">Send</button>
+  </div>
+</section>
+
+<section id="tipsSection">
+  <h2>Tips & Resources</h2>
+  <div class="tips">
+    <div class="tip">
+      <div class="tip-inner">
+        <div class="tip-front"><h3>Study Smart</h3><p>Plan your schedule and take breaks.</p></div>
+        <div class="tip-back"><p>Small steps daily lead to big results. Stay consistent!</p></div>
+      </div>
+    </div>
+    <div class="tip">
+      <div class="tip-inner">
+        <div class="tip-front"><h3>Mindfulness</h3><p>Meditate or breathe deeply.</p></div>
+        <div class="tip-back"><p>Helps manage stress and stay focused on goals.</p></div>
+      </div>
+    </div>
+    <div class="tip">
+      <div class="tip-inner">
+        <div class="tip-front"><h3>Career Growth</h3><p>Learn new skills online.</p></div>
+        <div class="tip-back"><p>Network, take internships, and explore opportunities.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  &copy; 2026 Youth Inspiration Hub 
+</footer>
+
+<div id="dailyPopup"><img id="popupImg" src="" alt="Motivation"><p id="popupQuote"></p><button onclick="closePopup()">Close</button></div>
+<canvas id="confettiCanvas"></canvas>
+
+<script>
+// ===== Existing JS =====
+function toggleTheme(){ document.body.classList.toggle('dark'); }
+const quotes = [
+  "Believe you can and you're halfway there. – Theodore Roosevelt",
+  "Every day may not be good, but there's something good in every day. – Alice Morse Earle",
+  "You are never too old to set another goal or dream a new dream. – C.S. Lewis",
+  "Your limitation—it's only your imagination.",
+  "Push yourself, because no one else is going to do it for you.",
+  "Think beyond your limits.",
+  "Think big.",
+  "Let not your past define your future."
+];
+const quoteSection = document.getElementById('quoteSection');
+let currentQuote = 0;
+const backgrounds = [
+  "https://images.pexels.com/photos/414886/pexels-photo-414886.jpeg",
+  "https://images.pexels.com/photos/207691/pexels-photo-207691.jpeg",
+  "https://images.pexels.com/photos/1462630/pexels-photo-1462630.jpeg",
+  "https://images.pexels.com/photos/1103970/pexels-photo-1103970.jpeg",
+  "https://images.pexels.com/photos/1552249/pexels-photo-1552249.jpeg"
+];
+function showQuote() { 
+  quoteSection.style.opacity = 0; 
+  setTimeout(()=>{
+    quoteSection.innerText = quotes[currentQuote]; 
+    document.body.style.background = `linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('${backgrounds[currentQuote % backgrounds.length]}') no-repeat center/cover`;
+    quoteSection.style.opacity =1; 
+    currentQuote=(currentQuote+1)%quotes.length; 
+  },500); 
+}
+setInterval(showQuote,5000); showQuote();
+
+function copyQuote(){
+  navigator.clipboard.writeText(quotes[currentQuote-1]).then(()=>alert("Quote copied!"));
+}
+
+function scrollToSection(id){ document.getElementById(id).scrollIntoView({behavior:'smooth'}); }
+
+// ===== Advice Form =====
+const adviceForm = document.getElementById('adviceForm');
+adviceForm.addEventListener('submit', function(e){
+  e.preventDefault();
+  const name = document.getElementById('nameInput').value;
+  const question = document.getElementById('questionInput').value;
+  const mood = document.getElementById('moodSelect').value;
+  const advices = JSON.parse(localStorage.getItem('advices')) || [];
+  const response = getMoodResponse(mood);
+  const adviceObj = { name, question, response };
+  advices.push(adviceObj);
+  localStorage.setItem('advices', JSON.stringify(advices));
+  document.getElementById('questionInput').value='';
+  loadAdviceHistory();
+  triggerConfetti();
+  incrementStreak();
+  alert("Your question has been submitted!");
+});
+
+// ===== Mood Responses Expanded =====
+function getMoodResponse(mood){
+  const responses = {
+    happy:["Keep spreading positivity!","Share your happiness!"],
+    stressed:["Take deep breaths, you got this.","Break tasks into smaller steps."],
+    sad:["Talk to friends or family.","Focus on small wins."],
+    angry:["Count to 10 and breathe deeply.","Channel your energy into a positive activity."],
+    "don't know":["Take a moment to reflect.","Talk to someone you trust."],
+    neutral:["Stay positive and keep going!"]
+  };
+  return responses[mood]?responses[mood][Math.floor(Math.random()*responses[mood].length)]:"Stay positive!";
+}
+
+// ===== Load Advice History =====
+function loadAdviceHistory(){
+  const advices = JSON.parse(localStorage.getItem('advices')) || [];
+  const historyList = document.getElementById('historyList');
+  historyList.innerHTML='';
+  advices.forEach(a=>{
+    const li=document.createElement('li');
+    li.innerText=`${a.name}: ${a.question} - ${a.response}`;
+    historyList.appendChild(li);
+  });
+}
+loadAdviceHistory();
+
+// ===== Live Chat =====
+const chat=document.getElementById('chat');
+function sendChat(){
+  const input=document.getElementById('chatInput');
+  const msg=input.value.trim(); if(msg==="") return;
+  const userDiv=document.createElement('div'); userDiv.classList.add('user'); userDiv.innerText=msg; chat.appendChild(userDiv);
+  const botDiv=document.createElement('div'); botDiv.classList.add('bot'); botDiv.innerText=getBotReply(msg); chat.appendChild(botDiv);
+  chat.scrollTop=chat.scrollHeight; input.value='';
+}
+function getBotReply(msg){
+  const replies=["Stay strong!","Every challenge is a chance to grow.","Take a deep breath and continue.","Believe in yourself!","Talk to a friend if needed."];
+  return replies[Math.floor(Math.random()*replies.length)];
+}
+
+// ===== Random Advice Wheel =====
+document.getElementById('wheelBtn').addEventListener('click', ()=>{
+  const categories = {
+    career:["Focus on networking.","Take small skill-building steps."],
+    health:["Exercise daily.","Eat healthy and rest well."],
+    studies:["Set goals and review daily.","Take short study breaks."],
+    confidence:["Speak positively to yourself.","Take small risks to grow."]
+  };
+  const keys = Object.keys(categories);
+  const randKey = keys[Math.floor(Math.random()*keys.length)];
+  const randAdvice = categories[randKey][Math.floor(Math.random()*categories[randKey].length)];
+  alert(`${randKey.toUpperCase()} ADVICE: ${randAdvice}`);
+});
+
+// ===== Confetti =====
+const canvas=document.getElementById('confettiCanvas'); const ctx=canvas.getContext('2d'); canvas.width=window.innerWidth; canvas.height=window.innerHeight;
+let confettis=[];
+function triggerConfetti(){ for(let i=0;i<100;i++){ confettis.push({x:Math.random()*canvas.width, y:Math.random()*canvas.height, r:Math.random()*6+2, d:Math.random()*100, color:`hsl(${Math.random()*360},100%,50%)`}); } }
+function drawConfetti(){ ctx.clearRect(0,0,canvas.width,canvas.height); confettis.forEach(c=>{ ctx.beginPath(); ctx.fillStyle=c.color; ctx.arc(c.x,c.y,c.r,0,Math.PI*2,true); ctx.fill(); c.y+=Math.cos(c.d)+1+c.r/2; c.x+=Math.sin(c.d); if(c.y>canvas.height){ c.y=0; c.x=Math.random()*canvas.width; } }); requestAnimationFrame(drawConfetti); }
+drawConfetti();
+
+// ===== Daily Motivation Popup =====
+const dailyQuotes = [
+  {quote:"Believe in yourself!", img:"https://images.pexels.com/photos/414886/pexels-photo-414886.jpeg"},
+  {quote:"Never give up!", img:"https://images.pexels.com/photos/207691/pexels-photo-207691.jpeg"},
+  {quote:"Take one step at a time.", img:"https://images.pexels.com/photos/1462630/pexels-photo-1462630.jpeg"},
+  {quote:"Your potential is limitless.", img:"https://images.pexels.com/photos/1103970/pexels-photo-1103970.jpeg"},
+  {quote:"Keep moving forward!", img:"https://images.pexels.com/photos/1552249/pexels-photo-1552249.jpeg"}
+];
+function showDailyPopup(){
+  const lastDate = localStorage.getItem('popupDate'); 
+  const today = new Date().toDateString(); 
+  if(lastDate===today) return;
+  const idx=Math.floor(Math.random()*dailyQuotes.length);
+  document.getElementById('popupQuote').innerText=dailyQuotes[idx].quote;
+  document.getElementById('popupImg').src=dailyQuotes[idx].img;
+  document.getElementById('dailyPopup').style.display='block';
+  localStorage.setItem('popupDate', today);
+}
+function closePopup(){ document.getElementById('dailyPopup').style.display='none'; }
+window.onload = showDailyPopup;
+
+// ===== Streak Tracker =====
+function incrementStreak(){
+  let streak = parseInt(localStorage.getItem('streak')) || 0;
+  let lastDate = localStorage.getItem('lastStreakDate');
+  const today = new Date().toDateString();
+  if(lastDate!==today){
+    streak++;
+    localStorage.setItem('streak', streak);
+    localStorage.setItem('lastStreakDate', today);
+    updateStreakBar();
+  }
+}
+function updateStreakBar(){
+  const streak = parseInt(localStorage.getItem('streak')) || 0;
+  const width = Math.min(streak*10,100);
+  document.getElementById('streakProgress').style.width=width+"%";
+}
+updateStreakBar();
+</script>
+
+</body>
+</html>
